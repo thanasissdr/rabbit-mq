@@ -1,0 +1,53 @@
+name: rabbit-mq
+
+
+services:
+  postgres:
+    image: postgres:latest
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+
+    ports:
+     - "127.0.0.1:5432:5432"
+
+    volumes:
+      - postgres_db:/var/lib/postgresql/18/docker
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      POSTGRES_HOST: postgres
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+      PGADMIN_LISTEN_PORT: ${PGADMIN_LISTEN_PORT}
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    ports:
+      - "${PGADMIN_LISTEN_PORT}:${PGADMIN_LISTEN_PORT}"                
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+    depends_on:
+      postgres: 
+        condition: service_started
+
+
+  rabbit_mq:
+    image: rabbitmq:4.4-management
+    ports:
+      - "127.0.0.1:5672:5672"   # AMQP for pika (host-only)
+      - "127.0.0.1:15672:15672" # Optional web UI at http://localhost:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASSWORD}
+
+
+
+volumes:
+  postgres_db:
+  pgadmin_data:
